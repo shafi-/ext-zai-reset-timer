@@ -1,8 +1,16 @@
 {
   "manifest_version": 3,
   "name": "z.ai Coding Plan Next Reset",
-  "version": "1.0",
-  "description": "Shows the next reset time for your z.ai coding plan",
+  "short_name": "z.ai Reset",
+  "version": "1.0.0",
+  "description": "Shows the next reset time for your z.ai coding plan right beside the Refresh button.",
+  "homepage_url": "https://github.com/nerddevsltd/zai",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "content_scripts": [
     {
       "matches": ["https://z.ai/manage-apikey/coding-plan/personal/usage*"],
@@ -10,8 +18,5 @@
       "run_at": "document_start",
       "world": "MAIN"
     }
-  ],
-  "icons": {
-    "128": "icons/icon128.png"
-  }
+  ]
 }
