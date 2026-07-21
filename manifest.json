@@ -4,7 +4,7 @@
   "short_name": "z.ai Reset",
   "version": "1.0.0",
   "description": "Shows the next reset time for your z.ai coding plan right beside the Refresh button.",
-  "homepage_url": "https://github.com/nerddevsltd/zai",
+  "homepage_url": "https://github.com/shafi-/ext-zai-reset-timer",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
