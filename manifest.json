@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "z.ai Coding Plan Next Reset",
+  "version": "1.0",
+  "description": "Shows the next reset time for your z.ai coding plan",
+  "content_scripts": [
+    {
+      "matches": ["https://z.ai/manage-apikey/coding-plan/personal/usage*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "icons": {
+    "128": "icons/icon128.png"
+  }
+}
