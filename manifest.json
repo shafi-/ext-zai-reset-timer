@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "z.ai Coding Plan Next Reset",
+  "name": "z.ai Next Reset Time Viewer",
   "short_name": "z.ai Reset",
   "version": "1.0.0",
   "description": "Shows the next reset time for your z.ai coding plan right beside the Refresh button.",
