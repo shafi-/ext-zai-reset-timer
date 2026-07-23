@@ -105,7 +105,11 @@ function watchTheme() {
 
 function tryInject() {
   if (!nextResetTime) return;
-  if (document.querySelector('.zai-reset-time')) return;
+  const existing = document.querySelector('.zai-reset-time');
+  if (existing) {
+    existing.textContent = `⏱ ${formatTime(nextResetTime)}`;
+    return;
+  }
 
   const c = getThemeColors();
   const el = document.createElement('div');
