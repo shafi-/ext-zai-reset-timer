@@ -42,35 +42,97 @@ function formatTime(ts) {
   });
 }
 
-function findRefreshBtn() {
+const GAP = 8;
+let badgeEl = null;
+let themeObserver = null;
+
+function isDark() {
+  const html = document.documentElement;
   return (
-    document.querySelector(
-      [
-        'button[aria-label*="Refresh" i]',
-        'button[aria-label*="refresh" i]',
-        'button:has([data-lucide="refresh-cw"])',
-        'button:has(.lucide-refresh-cw)',
-        'button:has(svg.lucide-refresh-cw)',
-      ].join(', ')
-    ) ||
-    Array.from(document.querySelectorAll('button')).find((b) =>
-      b.textContent?.trim().toLowerCase().includes('refresh')
-    )
+    html.classList.contains('dark') ||
+    html.getAttribute('data-theme') === 'dark' ||
+    html.style.colorScheme === 'dark' ||
+    window.matchMedia('(prefers-color-scheme: dark)').matches
   );
+}
+
+function getThemeColors() {
+  return isDark()
+    ? { bg: 'rgba(30,30,35,0.92)', fg: '#9ca3af', shadow: '0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.15)' }
+    : { bg: 'rgba(255,255,255,0.95)', fg: '#6b7280', shadow: '0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.06)' };
+}
+
+function applyBadgeTheme() {
+  if (!badgeEl) return;
+  const c = getThemeColors();
+  badgeEl.style.color = c.fg;
+  badgeEl.style.background = c.bg;
+  badgeEl.style.boxShadow = c.shadow;
+}
+
+function getHeaderHeight() {
+  const header =
+    document.querySelector('header') ||
+    document.querySelector('nav') ||
+    document.querySelector('[role="banner"]');
+  return header ? header.offsetHeight + GAP : 12;
+}
+
+function updateBadgeTop() {
+  if (!badgeEl) return;
+  badgeEl.style.top = getHeaderHeight() + 'px';
+}
+
+function watchHeader() {
+  const header =
+    document.querySelector('header') ||
+    document.querySelector('nav') ||
+    document.querySelector('[role="banner"]');
+  if (header) {
+    new ResizeObserver(updateBadgeTop).observe(header);
+  }
+}
+
+function watchTheme() {
+  if (themeObserver) themeObserver.disconnect();
+  themeObserver = new MutationObserver(applyBadgeTheme);
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-theme', 'style'],
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyBadgeTheme);
 }
 
 function tryInject() {
   if (!nextResetTime) return;
   if (document.querySelector('.zai-reset-time')) return;
-  const btn = findRefreshBtn();
-  if (!btn) return;
 
-  const span = document.createElement('span');
-  span.className = 'zai-reset-time';
-  span.textContent = ` \u23F1 ${formatTime(nextResetTime)}`;
-  span.style.cssText =
-    'font-size:13px;color:#6b7280;margin-left:8px;white-space:nowrap';
-  btn.parentNode?.insertBefore(span, btn.nextSibling);
+  const c = getThemeColors();
+  const el = document.createElement('div');
+  el.className = 'zai-reset-time';
+  el.textContent = `\u23F1 ${formatTime(nextResetTime)}`;
+  Object.assign(el.style, {
+    position: 'fixed',
+    top: getHeaderHeight() + 'px',
+    right: '12px',
+    zIndex: '999999',
+    padding: '6px 12px',
+    borderRadius: '8px',
+    fontSize: '13px',
+    fontFamily:
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    color: c.fg,
+    background: c.bg,
+    boxShadow: c.shadow,
+    backdropFilter: 'blur(4px)',
+    whiteSpace: 'nowrap',
+    pointerEvents: 'none',
+    userSelect: 'none',
+  });
+  badgeEl = el;
+  document.documentElement.appendChild(el);
+  watchHeader();
+  watchTheme();
 }
 
 function onReady() {
