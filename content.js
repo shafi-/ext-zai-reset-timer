@@ -4,9 +4,43 @@ const ORIGINAL_XHR_OPEN = XMLHttpRequest.prototype.open;
 const ORIGINAL_XHR_SEND = XMLHttpRequest.prototype.send;
 
 let nextResetTime = null;
+let alarmPlayed = false;
+let alarmCheckInterval = null;
+let audioContext = null;
 
 function log(...args) {
   if (DEBUG) console.log('[zai-reset]', ...args);
+}
+
+function checkResetTime() {
+  if (!nextResetTime || alarmPlayed) return;
+  if (Date.now() >= nextResetTime) {
+    playAlarm();
+    alarmPlayed = true;
+  }
+}
+
+function playAlarm() {
+  try {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    for (let i = 0; i < 5; i++) {
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start(audioContext.currentTime + i * 0.5);
+      osc.stop(audioContext.currentTime + i * 0.5 + 0.15);
+    }
+  } catch (e) {
+    log('Alarm error:', e);
+  }
+}
+
+function startAlarmCheck() {
+  if (alarmCheckInterval) clearInterval(alarmCheckInterval);
+  alarmPlayed = false;
+  alarmCheckInterval = setInterval(checkResetTime, 1000);
 }
 
 XMLHttpRequest.prototype.open = function (method, url) {
@@ -108,6 +142,7 @@ function tryInject() {
   const existing = document.querySelector('.zai-reset-time');
   if (existing) {
     existing.textContent = `⏱ ${formatTime(nextResetTime)}`;
+    startAlarmCheck();
     return;
   }
 
@@ -137,12 +172,16 @@ function tryInject() {
   document.documentElement.appendChild(el);
   watchHeader();
   watchTheme();
+  startAlarmCheck();
 }
 
 function onReady() {
   tryInject();
   const observer = new MutationObserver(() => tryInject());
   observer.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('click', () => {
+    if (audioContext?.state === 'suspended') audioContext.resume();
+  }, { once: true });
 }
 
 if (document.readyState === 'loading') {
